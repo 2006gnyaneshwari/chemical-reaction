@@ -4,18 +4,9 @@ import time
 
 st.set_page_config(page_title="ChemVerse - A Virtual Lab", page_icon="🧪", layout="wide")
 
-# ============ HOME PAGE - AS BEFORE ============
+# ============ HOME PAGE - ORIGINAL SIMPLE - NO WELCOME BOX ============
 st.title("🧪 ChemVerse - A Virtual Lab")
 st.caption("Real Board Practical Lab - Salt Analysis | Acid-Base | Flame Test | Gas Tests")
-st.markdown("### 👋 Welcome to ChemVerse")
-st.write("Perform **31+ Real Class 11/12 Board Practical Experiments** virtually - No chemicals, No risk, Unlimited practice for Viva & Board Exam.")
-col_a, col_b, col_c, col_d = st.columns(4)
-col_a.metric("🧂 Salt Analysis", "10 Salts")
-col_b.metric("🧪 Acid-Base", "7 Solutions")
-col_c.metric("🔥 Flame Test", "7 Flames")
-col_d.metric("💨 Gas Tests", "7 Gases")
-st.info("👉 **How to use:** 1. Select experiment below  2. Click **+ Add Chemical / TEST**  3. Watch Dropper drop + Bubbles + Colour change  4. Note Observation for Viva")
-st.divider()
 
 # ============ GRAPHICS + DROPPER ENGINE - FOR ALL EXPERIMENTS ============
 def lab_scene(liquid_color="#e3f2fd", liquid_height=45, bubbles=5, dropper_color="#ff5252", show_dropper=True, flame=None, label="Test Tube", status="Press + Add Chemical to start reaction"):
@@ -47,10 +38,8 @@ def lab_scene(liquid_color="#e3f2fd", liquid_height=45, bubbles=5, dropper_color
     <center><b style="margin-top:8px; display:block;">{label}</b></center>"""
     return html
 
-# ============ TABS - ALL 4 LABS ============
 tab1, tab2, tab3, tab4 = st.tabs(["🧂 SALT ANALYSIS", "🧪 ACID-BASE TESTS", "🔥 FLAME TEST", "💨 GAS & OTHER TESTS"])
 
-# --- TAB 1 : SALT ANALYSIS - WITH GRAPHICS ---
 with tab1:
     st.subheader("Salt Analysis - Systematic Qualitative Analysis (Class 11/12 Board)")
     st.info("Step 1: Physical → Step 2: Dry Heating → Step 3: Flame → Step 4: Anion → Step 5: Cation → Step 6: Confirm")
@@ -89,7 +78,6 @@ with tab1:
         st.markdown("#### 📋 Salt Analysis Chart (For Viva)")
         st.table({"Test": ["Dry Heat", "Flame", "Dil HCl", "BaCl2", "AgNO3", "NaOH"], "Observation": ["Colored residue", "Characteristic flame", "CO2 if carbonate", "White BaSO4 if sulphate", "White AgCl if chloride", "Colored ppt of cation"]})
 
-# --- TAB 2 : ACID-BASE - WITH GRAPHICS ---
 with tab2:
     st.subheader("Acid-Base Tests - pH & Indicators (Class 10)")
     cc1, cc2 = st.columns(2)
@@ -115,7 +103,6 @@ with tab2:
         components.html(lab_scene("#e1bee7", 45, bubbles=2, dropper_color="#ab47bc", label="Indicator Test Tube - Dropper Ready", status="Select solution + indicator → Click TEST"), height=470)
         st.table({"Indicator": ["Phenolphthalein", "Methyl Orange", "Litmus", "Turmeric"], "Acid": ["Colorless", "Red", "Red", "Yellow"], "Base": ["Pink", "Yellow", "Blue", "Brown-Red"]})
 
-# --- TAB 3 : FLAME TEST - WITH GRAPHICS ---
 with tab3:
     st.subheader("Flame Test - Identify Metal by Flame Color")
     f1, f2 = st.columns(2)
@@ -140,7 +127,6 @@ with tab3:
         st.markdown("#### 🔥 Flame Colors Chart (Must for Viva)")
         st.table({"Ion": ["Na+", "K+", "Ca2+", "Ba2+", "Sr2+", "Cu2+"], "Flame Color": ["Golden Yellow", "Lilac", "Brick Red", "Apple Green", "Crimson Red", "Bluish Green"]})
 
-# --- TAB 4 : GAS TESTS - WITH GRAPHICS ---
 with tab4:
     st.subheader("Gas Evolution & Confirmatory Tests")
     g1, g2 = st.columns(2)
@@ -175,4 +161,4 @@ with tab4:
         st.info("**Other Confirmatory:**\n- **AgNO3 (Cl-):** White AgCl ppt\n- **BaCl2 (SO4²⁻):** White BaSO4 ppt\n- **KI (Pb²⁺):** Yellow PbI2 - Golden Rain")
 
 st.divider()
-st.success("🏆 ChemVerse - A Virtual Lab | 10 Salts + 7 pH + 7 Flames + 8 Gases = 32 Experiments | Home Page + Dropper + Bubbles + Flame Glow in EVERY Test | Built for Hackora")
+st.markdown("<center><b>ChemVerse</b> | Dropper + Bubbles + Flame Glow in EVERY Test</center>", unsafe_allow_html=True)
