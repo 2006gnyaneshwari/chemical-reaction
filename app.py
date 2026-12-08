@@ -1,78 +1,96 @@
 import streamlit as st
 import streamlit.components.v1 as components
+import time
 
-st.set_page_config(page_title="Chemical Reaction", layout="wide")
+st.set_page_config(page_title="ChemVerse - A Virtual Lab", page_icon="🧪", layout="wide")
+st.markdown("<h1 style='text-align:center'>🧪 ChemVerse - A Virtual Lab</h1>", unsafe_allow_html=True)
+st.caption("Salt Analysis | Acid-Base | Flame Test | With Dropper + Real Graphics")
 
-st.markdown("<style>#MainMenu, footer, header {visibility:hidden;} .block-container{padding:0!important; max-width:100%!important;}</style>", unsafe_allow_html=True)
+# --- GRAPHICS + DROPPER ENGINE ---
+def lab_scene(liquid_color="#e3f2fd", liquid_height=45, bubbles=5, dropper_color="#ff5252", show_dropper=True, flame=None, label="Test Tube", status="Press + Add Chemical to start reaction"):
+    dropper = ""
+    if show_dropper:
+        dropper = f"""
+        <div style="position:absolute; top:5px; left:50%; transform:translateX(-50%); z-index:10; text-align:center;">
+            <div style="font-size:42px; transform:rotate(180deg);">💧</div>
+            <div style="width:6px; height:45px; background:#37474f; margin:-8px auto 0; border-radius:3px;"></div>
+            <div style="width:18px; height:28px; background:{dropper_color}; margin:0 auto; border-radius:0 0 10px 10px; border:2px solid #333;"></div>
+            <div style="font-size:11px; background:#fff; border:1px solid #333; border-radius:8px; padding:1px 5px; margin-top:2px;"><b>DROPPER</b></div>
+            <div style="width:8px; height:8px; background:{dropper_color}; border-radius:50%; margin:4px auto; animation: drop 1.2s infinite;"></div>
+        </div>
+        """
+    bubble_html = "".join([f'<div style="position:absolute; left:{15+i*22}px; bottom:15px; width:11px; height:11px; background:rgba(255,255,255,0.95); border-radius:50%; animation: rise 1.8s infinite; animation-delay:{i*0.3}s"></div>' for i in range(bubbles)])
+    flame_html = f'<div style="position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:58px; animation: flicker 0.25s infinite; filter: drop-shadow(0 0 22px {flame});">{flame}</div>' if flame else ""
 
-if 'page' not in st.session_state:
-    st.session_state.page='home'
-if 'class_selected' not in st.session_state:
-    st.session_state.class_selected=None
-if 'exp_selected' not in st.session_state:
-    st.session_state.exp_selected=None
-if 'started' not in st.session_state:
-    st.session_state.started=False
+    html = f"""
+    <style>
+    @keyframes rise {{0%{{bottom:12px; opacity:1}} 100%{{bottom:160px; opacity:0}}}}
+    @keyframes flicker {{0%{{transform:translateX(-50%) scale(1)}} 50%{{transform:translateX(-50%) scale(1.18) rotate(2deg)}} 100%{{transform:translateX(-50%) scale(1)}}}}
+    @keyframes drop {{0%{{transform:translateY(0); opacity:1}} 100%{{transform:translateY(38px); opacity:0}}}}
+    .lab-bg{{display:flex; justify-content:center; background:linear-gradient(180deg,#0f3446 0%,#1a5a7a 55%,#2a8fb5 100%); border-radius:20px; padding:18px 10px 10px; position:relative; min-height:360px;}}
+    .tube{{width:165px; height:260px; border:4px solid #fff; border-top:none; border-radius:0 0 38px 38px; background:rgba(255,255,255,0.92); position:relative; overflow:hidden; margin-top:72px; box-shadow:0 10px 25px rgba(0,0,0,0.3);}}
+    .liquid{{position:absolute; bottom:0; width:100%; border-radius:0 0 34px 34px; transition:1s;}}
+    </style>
+    <div class="lab-bg">{dropper}
+      <div class="tube">
+        <div class="liquid" style="height:{liquid_height}%; background:{liquid_color}">{bubble_html}</div>
+        {flame_html}
+      </div>
+    </div>
+    <div style="background:#102a3a; color:white; text-align:center; padding:10px; border-radius:12px; margin-top:10px;"><b>{status}</b></div>
+    <center><b style="margin-top:8px; display:block;">{label}</b></center>
+    """
+    return html
 
-DATA={
- "1st PUC":[
-  {"id":"1","title":"Salt Analysis - Acid Radical","type":"tube","c1":"#e3f2fd","c2":"#ffffff","ppt":"White Precipitate","rxn":"BaCl2 + Dil. H2SO4 -> BaSO4 + 2HCl","obs":"White precipitate confirms SO4"},
-  {"id":"2","title":"Titration - NaOH vs Oxalic Acid","type":"burette","c1":"#f8bbd0","c2":"#fce4ec","ppt":"Pink End Point","rxn":"2NaOH + H2C2O4 -> Na2C2O4 + 2H2O","obs":"Colourless to Light Pink"},
-  {"id":"3","title":"Titration - HCl vs Na2CO3","type":"burette","c1":"#fff3e0","c2":"#ffffff","ppt":"End Point","rxn":"2HCl + Na2CO3 -> 2NaCl + H2O + CO2","obs":"Yellow to Pink"},
-  {"id":"4","title":"pH - Fruit Juices","type":"ph","c1":"#ff5252","c2":"#ffeb3b","ppt":"pH 2 - Lemon","rxn":"Lemon Juice on pH Paper -> Red","obs":"Lemon pH ~2, Tomato ~4"},
-  {"id":"5","title":"Bunsen Burner","type":"flame","c1":"#2196f3","c2":"#ff9800","ppt":"Blue Flame","rxn":"Air Hole Open -> Blue Flame","obs":"Hottest zone - Outer cone"},
-  {"id":"6","title":"Equilibrium - Fe3+ + SCN-","type":"tube","c1":"#b71c1c","c2":"#ff8a80","ppt":"Blood Red","rxn":"Fe3+ + SCN- -> [Fe(SCN)]2+","obs":"Blood red colour increases"},
-  {"id":"7","title":"Purification by Crystallisation","type":"tube","c1":"#b3e5fc","c2":"#e1f5fe","ppt":"Crystals Formed","rxn":"Impure CuSO4 -> Pure Crystals","obs":"Blue crystals on cooling"},
- ],
- "2nd PUC":[
-  {"id":"8","title":"Titration - KMnO4 vs FAS","type":"burette","c1":"#e040fb","c2":"#fce4ec","ppt":"Light Pink","rxn":"MnO4- + 5Fe2+ + 8H+ -> Mn2+ + 5Fe3+ + 4H2O","obs":"Colourless to Light Pink"},
-  {"id":"9","title":"Titration - KMnO4 vs Oxalic Acid","type":"burette","c1":"#e040fb","c2":"#ffffff","ppt":"Light Pink","rxn":"2MnO4- + 5C2O4 + 16H+ -> 2Mn2+ + 10CO2 + 8H2O","obs":"Heat 60-70C, Pink persists"},
-  {"id":"10","title":"Salt Analysis - Acid + Basic","type":"tube","c1":"#fff9c4","c2":"#ffffff","ppt":"Yellow Precipitate","rxn":"NH4Cl + NaOH -> NH3 + NaCl + H2O","obs":"NH4+ confirmed - NH3 gas"},
-  {"id":"11","title":"Functional Group - Aldehyde","type":"tube","c1":"#c0ca33","c2":"#f9fbe7","ppt":"Silver Mirror","rxn":"R-CHO + Tollens -> Silver Mirror","obs":"Silver mirror = Aldehyde"},
-  {"id":"12","title":"Kinetics - Na2S2O3 + HCl","type":"tube","c1":"#eeeeee","c2":"#bdbdbd","ppt":"Milky White","rxn":"Na2S2O3 + 2HCl -> 2NaCl + SO2 + S + H2O","obs":"Milky - Sulphur ppt"},
-  {"id":"13","title":"Chromatography - Leaf Pigments","type":"ph","c1":"#2e7d32","c2":"#fdd835","ppt":"Green + Yellow Spots","rxn":"Chlorophyll separation - Rf Value","obs":"Green Chlorophyll, Yellow Carotene"},
-  {"id":"14","title":"Preparation - Mohrs Salt","type":"tube","c1":"#81d4fa","c2":"#e1f5fe","ppt":"Light Green Crystals","rxn":"FeSO4 + (NH4)2SO4 -> FAS Crystals","obs":"Light green crystals"},
- ]
-}
+# --- TABS ---
+tab1, tab2, tab3 = st.tabs(["🧂 SALT ANALYSIS", "🧪 ACID-BASE", "🔥 FLAME TEST"])
 
-if st.session_state.page=='home':
-    st.markdown("<div style='background:#0F2E33; padding:18px 0; text-align:center;'><h1 style='color:white; margin:0; font-size:32px;'>Chemical Reaction</h1></div>", unsafe_allow_html=True)
-    st.markdown("<div style='padding:20px; max-width:900px; margin:auto;'><h3 style='color:white; text-align:center;'>Select Your Class</h3></div>", unsafe_allow_html=True)
-    c1,c2=st.columns(2)
+with tab1:
+    st.subheader("Salt Analysis - Acid Radical")
+    st.markdown("**BaCl2 + Dil. H2SO4 -> BaSO4 + 2HCl**")
+    c1, c2 = st.columns([1,1])
     with c1:
-        if st.button("1st PUC - 19 Experiments", use_container_width=True):
-            st.session_state.class_selected="1st PUC"; st.session_state.page='list'; st.rerun()
+        test = st.selectbox("Select Test", ["BaCl2 Test - Sulphate (White ppt)", "AgNO3 Test - Chloride (White ppt)", "Carbonate Test - CO2 (Milky)", "Brown Ring - Nitrate"])
+        if test.startswith("BaCl2"):
+            col, h, lab, res = "#ffffff", 48, "White ppt BaSO4 - Sulphate Confirmed!", "BaCl2 + SO4²⁻ → BaSO4 ↓ WHITE PPT (insoluble in acid)"
+        elif test.startswith("AgNO3"):
+            col, h, lab, res = "#f5f5f5", 48, "White ppt AgCl - Chloride Confirmed!", "AgNO3 + Cl⁻ → AgCl ↓ WHITE PPT (soluble in NH4OH)"
+        elif test.startswith("Carbonate"):
+            col, h, lab, res = "#e0f2f1", 62, "Lime water MILKY - Carbonate Confirmed!", "Ca(OH)2 + CO2 → CaCO3 ↓ MILKY"
+        else:
+            col, h, lab, res = "#8d6e63", 42, "Brown Ring at junction - Nitrate Confirmed!", "FeSO4 + conc H2SO4 → Brown Ring [Fe(NO)]SO4"
+        if st.button("➕ Add Chemical", type="primary", use_container_width=True, key="salt"):
+            with st.spinner("Dropper adding chemical..."):
+                time.sleep(0.8)
+            components.html(lab_scene(col, h, bubbles=6, dropper_color="#ff5252", label=lab, status="✅ Reaction Complete! " + lab), height=450)
+            st.success(res)
+            st.balloons()
     with c2:
-        if st.button("2nd PUC - 22 Experiments", use_container_width=True):
-            st.session_state.class_selected="2nd PUC"; st.session_state.page='list'; st.rerun()
+        components.html(lab_scene("#e3f2fd", 45, bubbles=2, label="Test Tube - Add Chemical via Dropper", status="Press + Add Chemical to start reaction"), height=450)
+        st.info("**How to use Dropper:** Click Add Chemical → Dropper drops fall → Liquid changes + Bubbles + White ppt appears")
 
-elif st.session_state.page=='list':
-    st.markdown(f"<div style='background:#0F2E33; padding:14px; color:white; font-size:22px;'>{st.session_state.class_selected}</div>", unsafe_allow_html=True)
-    if st.button("Back to Home"):
-        st.session_state.page='home'; st.rerun()
-    for exp in DATA[st.session_state.class_selected]:
-        if st.button(f"🧪  {exp['title']}", key=exp['id'], use_container_width=True):
-            st.session_state.exp_selected=exp; st.session_state.started=False; st.session_state.page='reaction'; st.rerun()
+with tab2:
+    st.subheader("Acid-Base - Indicator Test")
+    sol = st.selectbox("Solution", ["HCl - pH 1 (Acid)", "NaOH - pH 13 (Base)", "Vinegar - pH 4", "NaCl - pH 7 Neutral"])
+    ind = st.selectbox("Indicator", ["Blue Litmus", "Red Litmus", "Phenolphthalein", "Methyl Orange"])
+    ph = 1 if "pH 1" in sol else 13 if "pH 13" in sol else 4 if "pH 4" in sol else 7
+    if ind == "Blue Litmus": col, res = ("#ef9a9a" if ph<7 else "#90caf9", "Blue → Red (Acid)" if ph<7 else "Stays Blue")
+    elif ind == "Red Litmus": col, res = ("#90caf9" if ph>7 else "#ef9a9a", "Red → Blue (Base)" if ph>7 else "Stays Red")
+    elif ind == "Phenolphthalein": col, res = ("#f48fb1" if ph>8 else "#ffffff", "Pink in Base" if ph>8 else "Colorless in Acid")
+    else: col, res = ("#ffab91" if ph<4 else "#fff176", "Red in Acid" if ph<4 else "Yellow in Base")
+    if st.button("🧪 TEST WITH DROPPER", type="primary", key="ab"):
+        components.html(lab_scene(col, 55, bubbles=5, dropper_color="#ab47bc", label=f"{ind} → {res} | pH {ph}", status=f"Result: {res}"), height=450)
+        st.success(f"{sol} + {ind} → {res} | pH = {ph}")
 
-elif st.session_state.page=='reaction':
-    exp=st.session_state.exp_selected; started=st.session_state.started
-    if exp['type']=='burette':
-        app=f"<div style='display:flex; justify-content:center; gap:30px; align-items:flex-end; height:380px;'><div style='width:60px; height:300px; border:3px solid #333; background:{exp['c1']}; border-radius:10px;'></div><div style='width:160px; height:170px; border:4px solid #222; border-bottom-left-radius:60px; border-bottom-right-radius:60px; background:{'#f48fb1' if started else '#fff'}; display:flex; align-items:center; justify-content:center; font-weight:bold;'>{'END POINT PINK' if started else 'FLASK'}</div></div>"
-    elif exp['type']=='flame':
-        app=f"<div style='text-align:center; height:380px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;'><div style='width:120px; height:{'180px' if started else '50px'}; background:radial-gradient(circle, #ffeb3b 0%, #2196f3 40%, #0d47a1 100%); border-radius:50%;'></div><div style='width:80px; height:90px; background:#607d8b; border-radius:10px;'></div><div style='color:white; font-weight:bold;'>{'BLUE FLAME' if started else 'BURNER OFF'}</div></div>"
-    elif exp['type']=='ph':
-        app=f"<div style='display:flex; justify-content:center; gap:20px; align-items:center; height:380px;'><div style='width:200px; height:100px; background:{'#ff5252' if started else '#fff'}; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:20px;'>{'pH 2 - RED' if started else 'pH PAPER'}</div><div style='width:100px; height:140px; background:#fff; border:3px solid #333; border-radius:0 0 20px 20px;'><div style='height:70%; background:#ffeb3b; margin-top:40px;'></div></div></div>"
-    else:
-        app=f"<div style='display:flex; justify-content:center; align-items:flex-end; height:380px;'><div style='width:140px; height:280px; border:4px solid #222; border-top:none; border-radius:0 0 40px 40px; background:#fff; position:relative; overflow:hidden;'><div style='position:absolute; bottom:0; width:100%; height:65%; background:{exp['c2'] if started else exp['c1']};'></div>{'<div style=\"position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:white; padding:4px 10px; border-radius:10px; font-size:11px; font-weight:bold;\">'+exp['ppt']+'</div>' if started else ''}</div></div>"
-    html=f"<div style='background:#1a2e35; padding:20px; text-align:center;'><div style='color:white; font-size:20px; font-weight:bold;'>{exp['title']}</div><div style='color:#f48fb1; margin:10px;'>{exp['rxn']}</div>{app}<div style='color:white; background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; max-width:600px; margin:20px auto;'>{'<b>Observation:</b> '+exp['obs'] if started else 'Press + Add Chemical to start reaction'}</div></div>"
-    components.html(html, height=600)
-    col1,col2,col3=st.columns(3)
-    with col1:
-        if st.button("Back"):
-            st.session_state.page='list'; st.rerun()
-    with col2:
-        if st.button("Add Chemical" if not started else "Reset", type="primary", use_container_width=True):
-            st.session_state.started=not started; st.rerun()
-    with col3:
-        if st.button("Home"):
-            st.session_state.page='home'; st.rerun()
+with tab3:
+    st.subheader("Flame Test - Real Glowing Flames")
+    metal = st.selectbox("Metal Salt", ["Sodium - Golden Yellow", "Potassium - Lilac", "Calcium - Brick Red", "Barium - Apple Green", "Strontium - Crimson Red", "Copper - Bluish Green"])
+    flame_map = {"Sodium - Golden Yellow": ("🟡", "#ffeb3b"), "Potassium - Lilac": ("🟣", "#ce93d8"), "Calcium - Brick Red": ("🟠", "#ff8a65"), "Barium - Apple Green": ("🟢", "#a5d6a7"), "Strontium - Crimson Red": ("🔴", "#ef5350"), "Copper - Bluish Green": ("🔵", "#4dd0e1")}
+    if st.button("🔥 PERFORM FLAME TEST", type="primary", key="flame"):
+        em, glow = flame_map[metal]
+        components.html(lab_scene("#263238", 30, bubbles=0, show_dropper=False, flame=em, label=f"{metal} Flame", status=f"🔥 {metal} Confirmed!"), height=450)
+        st.success(f"**{metal} Flame Confirmed!**")
+        st.balloons()
+
+st.divider()
+st.markdown("<center><b>ChemVerse</b> | Dropper + Bubbles + Flame Glow + Real Color Change</center>", unsafe_allow_html=True)
