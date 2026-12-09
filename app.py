@@ -7,10 +7,12 @@ if "solved" not in st.session_state: st.session_state.solved = set()
 if "container" not in st.session_state: st.session_state.container = None
 if "poured" not in st.session_state: st.session_state.poured = []
 if "pouring" not in st.session_state: st.session_state.pouring = None
+if "page" not in st.session_state: st.session_state.page = "practical"
+if "viva_done" not in st.session_state: st.session_state.viva_done = set()
+if "viva_score" not in st.session_state: st.session_state.viva_score = 0
 MAX_POUR = 3
 
 def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
-    # Test tube like your photo - white outline, U-bottom, dark background
     css = "<style>@keyframes rise{0%{bottom:5px;opacity:0}20%{opacity:1}100%{bottom:110px;opacity:0}} @keyframes fall{0%{top:5px;opacity:1}100%{top:95px;opacity:1}} @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}} @keyframes flicker{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.15)}} @keyframes pour{0%{transform:translateY(-20px) rotate(-20deg);opacity:0}30%{opacity:1}100%{transform:translateY(10px) rotate(-60deg);opacity:1}} .bub{position:absolute;width:10px;height:10px;background:#fff;border:1px solid #333;border-radius:50%;animation:rise 2s infinite} .ppt{position:absolute;width:12px;height:12px;border-radius:50%;animation:fall 2.5s infinite} .shake{animation:shake 0.4s infinite} .flame{animation:flicker 0.5s infinite} .pourbottle{animation:pour 1.2s ease-in-out; font-size:55px;}</style>"
     bubbles_h = ""
     for i in range(bubbles):
@@ -30,9 +32,8 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
     if pouring_chem:
         pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>'
     shake_class = " shake" if anim == "mixed" else ""
-    # TEST TUBE SHAPE - like your photo: narrow, white outline, U-bottom
     html = css + pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
-    html += f'<div class="{shake_class}" style="width:110px; height:240px; border:4px solid #fff; border-top:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; margin-top:15px;">'
+    html += f'<div class="{shake_class}" style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; margin-top:15px;">'
     if liquid_height > 0:
         html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:2px solid #000; border-radius:0 0 50px 50px;">{bubbles_h}{ppt_h}</div>{flame_h}</div></div>'
     else:
@@ -42,11 +43,22 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
     return html
 
 def two_tubes_preview():
-    # Two empty test tubes like your photo - for selection screen
     return """<div style="display:flex; justify-content:center; gap:40px; background:#0a0a0a; border-radius:20px; padding:30px; height:300px; border:3px solid #333;">
     <div style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05);"></div>
     <div style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05);"></div>
     </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick a Test Tube</b></div>"""
+
+def get_viva(exp):
+    eid, title, typ, correct_color, correct_status, correct_prop, sample_prop, q, opts, correct, expl, wrong_map = exp
+    # 5 Viva questions auto-generated from this experiment's data
+    wrong1 = list(wrong_map.keys())[0] if wrong_map else "Water"
+    return [
+        (f"Q1. In {title}, what do you observe after adding {correct_prop} to {sample_prop}?", [correct_status, "No change", "Black colour", "Solution becomes colourless"], correct_status, expl),
+        (f"Q2. What is the correct reagent to test {sample_prop} in this experiment?", [correct_prop, wrong1, "Distilled Water", "Common Salt"], correct_prop, f"Correct reagent for {sample_prop} is {correct_prop}. {expl}"),
+        (f"Q3. {q}", opts, correct, expl),
+        (f"Q4. If you add {wrong1} instead of {correct_prop} to {sample_prop}, what happens?", [list(wrong_map[wrong1])[1] if wrong1 in wrong_map else "No reaction", correct_status, "Same observation as correct reagent", "Explosion"], list(wrong_map[wrong1])[1] if wrong1 in wrong_map else "No reaction", f"{wrong1} does NOT give correct result. {expl}"),
+        (f"Q5. Why do we do this experiment - {title}?", [f"To confirm / identify {sample_prop}", "To make soap", "To clean test tube", "To heat water"], f"To confirm / identify {sample_prop}", f"This test confirms presence of {sample_prop}. Observation: {correct_status}. {expl}"),
+    ]
 
 EXP_1PUC = [
     ("1", "Salt Analysis - NaCl", "salt", "#29b6f6", "White AgCl PPT Formed!", "🧴 AgNO3", "🧪 NaCl Sample", "After adding AgNO3 to NaCl, what ppt forms?", ["White AgCl ppt", "Yellow ppt", "No ppt", "Black ppt"], "White AgCl ppt", "AgNO3 + Cl- → AgCl White ppt.", {"🧴 BaCl2": ("#e3f2fd", "No PPT - BaCl2 + NaCl = No reaction.", "none"), "🧴 Dil HCl": ("#e3f2fd", "No change - HCl + NaCl = No reaction.", "none"), "🧴 NaOH": ("#e3f2fd", "No PPT - NaOH + NaCl = No reaction.", "none"), "🧴 KI": ("#e3f2fd", "No PPT - KI + NaCl = No reaction.", "none"), "🔥 Bunsen Burner": ("#e3f2fd", "No change on heating.", "gas")}),
@@ -75,8 +87,8 @@ EXP_2PUC = EXP_1PUC + [
     ("22", "Gas Test - Brown Ring Test", "gas", "#8d6e63", "Brown Ring Formed - Nitrate!", "🧴 FeSO4", "🧪 Nitrate Sample", "Brown Ring Test confirms?", ["Nitrate NO3-", "Chloride", "Sulphate", "Carbonate"], "Nitrate NO3-", "NO3- + FeSO4 + H2SO4 → Brown Ring.", {"🧴 Lime Water": ("#ffffff", "No Brown Ring - Lime Water + Nitrate = No reaction.", "none"), "🧴 NaOH": ("#ffffff", "No Brown Ring - No reaction.", "none"), "🧴 Conc H2SO4": ("#ffffff", "No Brown Ring alone - Need FeSO4 + H2SO4 together.", "none"), "🧴 BaCl2": ("#ffffff", "White BaSO4 ppt if Sulphate, but NO Brown Ring.", "ppt")}),
 ]
 st.markdown("<h1 style='text-align:center;'>Chemical Reaction</h1>", unsafe_allow_html=True)
-st.markdown("<h3 style='text-align:center;'>Select Your Class</h3>", unsafe_allow_html=True)
 if st.session_state.selected_class is None:
+    st.markdown("<h3 style='text-align:center;'>Select Your Class</h3>", unsafe_allow_html=True)
     c1, c2 = st.columns(2)
     with c1:
         if st.button("1st PUC - 19 Experiments", use_container_width=True):
@@ -88,17 +100,18 @@ if st.session_state.selected_class is None:
 t1, t2, t3 = st.columns([2,2,1])
 t1.markdown(f"**Selected: {st.session_state.selected_class}**")
 exps = EXP_1PUC if st.session_state.selected_class == "1st PUC" else EXP_2PUC
-t2.markdown(f"Score: {st.session_state.score} / {len(exps)} | Solved: {len(st.session_state.solved)}")
+t2.markdown(f"Practical Score: {st.session_state.score} / {len(exps)} | Viva Score: {st.session_state.viva_score}")
 if t3.button("Change Class"):
-    st.session_state.selected_class = None; st.session_state.current_exp = None; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
+    st.session_state.selected_class = None; st.session_state.current_exp = None; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
 if st.session_state.current_exp is None:
     st.markdown(f"### {st.session_state.selected_class} - All Experiments - Click One to Play")
     st.progress(len(st.session_state.solved) / len(exps))
     for exp in exps:
         eid = exp[0]; title = exp[1]
         done = "✅" if eid in st.session_state.solved else f"▶️ Exp {eid}"
-        if st.button(f"{done}  {title}", key=f"list_{eid}", use_container_width=True):
-            st.session_state.current_exp = eid; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
+        viva_done = "✅ Viva" if eid in st.session_state.viva_done else "❓ Viva"
+        if st.button(f"{done}  {title}  |  {viva_done}", key=f"list_{eid}", use_container_width=True):
+            st.session_state.current_exp = eid; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
     st.stop()
 exp = next(e for e in exps if e[0] == st.session_state.current_exp)
 eid, title, typ, correct_color, correct_status, correct_prop, sample_prop, q, opts, correct, expl, wrong_map = exp
@@ -107,6 +120,53 @@ if st.button("⬅️ Back to All Experiments"):
     st.session_state.current_exp = None; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
 st.markdown(f"### Experiment {eid} / {len(exps)} - {title}")
 st.progress((idx+1)/len(exps))
+# --- PAGE SWITCHER - SEPARATE PAGES ---
+p1, p2 = st.columns(2)
+with p1:
+    if st.button("🧪 PAGE 1: Practical Experiment", use_container_width=True, type="primary" if st.session_state.page=="practical" else "secondary"):
+        st.session_state.page = "practical"; st.rerun()
+with p2:
+    if st.button("❓ PAGE 2: Viva - 5 Questions", use_container_width=True, type="primary" if st.session_state.page=="viva" else "secondary"):
+        st.session_state.page = "viva"; st.rerun()
+# ========== PAGE 2 - VIVA ==========
+if st.session_state.page == "viva":
+    st.markdown(f"### ❓ Viva - {title}")
+    st.markdown("Answer all 5 viva questions related to this experiment. These are the questions teacher asks in practical exam.")
+    viva = get_viva(exp)
+    viva_key = f"viva_{eid}"
+    if f"{viva_key}_submitted" not in st.session_state:
+        st.session_state[f"{viva_key}_submitted"] = False
+    for vi, (vq, vopts, vcorrect, vexpl) in enumerate(viva):
+        st.markdown(f"**{vq}**")
+        st.radio("Select:", vopts, index=None, key=f"{viva_key}_q{vi}", label_visibility="collapsed")
+        st.divider()
+    if st.button("Submit Viva - Check All 5 Answers", type="primary", use_container_width=True):
+        score_v = 0
+        for vi, (vq, vopts, vcorrect, vexpl) in enumerate(viva):
+            ans = st.session_state.get(f"{viva_key}_q{vi}")
+            if ans == vcorrect:
+                score_v += 1
+                st.success(f"Q{vi+1} ✅ Correct - {vexpl}")
+            else:
+                st.error(f"Q{vi+1} ❌ Wrong - Correct: {vcorrect} | {vexpl}")
+        st.markdown(f"### Your Viva Score: {score_v} / 5")
+        if score_v == 5:
+            st.balloons()
+            st.success("🎉 Perfect Viva! 5/5")
+        if eid not in st.session_state.viva_done:
+            st.session_state.viva_done.add(eid); st.session_state.viva_score += score_v
+    st.divider()
+    if st.button("⬅️ Go to Practical Page", use_container_width=True):
+        st.session_state.page = "practical"; st.rerun()
+    nc1, nc2 = st.columns(2)
+    with nc1:
+        if idx > 0 and st.button("Previous Experiment", use_container_width=True):
+            st.session_state.current_exp = exps[idx-1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
+    with nc2:
+        if idx < len(exps)-1 and st.button("Next Experiment", use_container_width=True, type="primary"):
+            st.session_state.current_exp = exps[idx+1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
+    st.stop()
+# ========== PAGE 1 - PRACTICAL ONLY ==========
 if st.session_state.container is None:
     st.markdown("### Step 1: Pick a Test Tube - Tap One")
     st.markdown(two_tubes_preview(), unsafe_allow_html=True)
@@ -180,32 +240,25 @@ with left:
             st.markdown(test_tube(correct_color, 58, bubbles=2, label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="ppt", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
         else:
             st.markdown(test_tube(correct_color, 58, bubbles=6, label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="gas", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
-        st.success("✅ Correct Combination!")
+        st.success("✅ Correct Combination! Now go to Page 2 - Viva!")
+        if eid not in st.session_state.solved:
+            st.session_state.solved.add(eid); st.session_state.score += 1
     elif wrong_found:
         wc, ws, wanim = wrong_map[wrong_found]
         st.markdown(test_tube(wc, 58, bubbles=1, label=title, status="❌ " + ws, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim=wanim, pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
         st.error(f"You poured {wrong_found} → {ws}")
     else:
         st.markdown(test_tube("#e3f2fd", 45, bubbles=1, label=title, status="No chemical yet", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
-st.markdown("#### Step 3: What did you observe?")
-ans = st.radio(q, opts, index=None, key=f"ans_{eid}")
-if st.button("Check My Answer", type="primary", use_container_width=True):
-    if ans is None:
-        st.warning("⚠️ Please select an answer first!")
-    elif ans == correct:
-        st.balloons()
-        st.success(f"🎉 Correct! +1 Point | {expl}")
-        if eid not in st.session_state.solved:
-            st.session_state.solved.add(eid); st.session_state.score += 1
-    else:
-        st.error(f"❌ Wrong! Try again. Hint: {expl}")
+st.markdown("---")
+if st.button("➡️ Go to Page 2: Viva - 5 Questions", type="primary", use_container_width=True):
+    st.session_state.page = "viva"; st.rerun()
 st.divider()
 nc1, nc2 = st.columns(2)
 with nc1:
     if idx > 0 and st.button("Previous Experiment", use_container_width=True):
-        st.session_state.current_exp = exps[idx-1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
+        st.session_state.current_exp = exps[idx-1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
 with nc2:
     if idx < len(exps)-1 and st.button("Next Experiment", use_container_width=True, type="primary"):
-        st.session_state.current_exp = exps[idx+1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
+        st.session_state.current_exp = exps[idx+1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
     elif idx == len(exps)-1:
-        st.success(f"All Done! Final Score: {st.session_state.score} / {len(exps)}")
+        st.success(f"All Done! Practical Score: {st.session_state.score} / {len(exps)} | Viva Score: {st.session_state.viva_score}")
