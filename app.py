@@ -134,7 +134,7 @@ if st.session_state.reacted:
         else:
             st.markdown(lab_scene(correct_color, 58, bubbles=6, label=title, status="✅ CORRECT! " + correct_status, props_text="Equipments: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
         st.success("✅ CORRECT COMBINATION! This is the real result. Now answer below.")
-       elif wrong_found:
+    elif wrong_found:
         wc, ws = wrong_map[wrong_found]
         st.markdown(lab_scene(wc, 58, bubbles=1, label=title, status="❌ WRONG COMBINATION", props_text="You selected: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
         # BIG CLEAR BOX - WHAT ACTUALLY HAPPENED
