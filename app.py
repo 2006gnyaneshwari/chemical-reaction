@@ -1,16 +1,12 @@
 import streamlit as st
-
 st.set_page_config(page_title="Chemical Reaction", page_icon="🧪", layout="wide")
-
 if "selected_class" not in st.session_state: st.session_state.selected_class = None
 if "current_exp" not in st.session_state: st.session_state.current_exp = None
 if "score" not in st.session_state: st.session_state.score = 0
 if "solved" not in st.session_state: st.session_state.solved = set()
 if "added_props" not in st.session_state: st.session_state.added_props = []
 if "reacted" not in st.session_state: st.session_state.reacted = False
-
 MAX_PROPS = 3
-
 def lab_scene(liquid_color, liquid_height=45, bubbles=2, flame=None, label="", status="", props_text=""):
     bubbles_h = ""
     for i in range(bubbles):
@@ -24,7 +20,6 @@ def lab_scene(liquid_color, liquid_height=45, bubbles=2, flame=None, label="", s
     html += '<div style="background:#102a3a; color:white; text-align:center; padding:8px; border-radius:10px; margin-top:8px;"><b>' + status + '</b></div>'
     html += '<center><b>' + label + '</b><br><small>' + props_text + '</small></center>'
     return html
-
 EXP_1PUC = [
     ("1", "Salt Analysis - NaCl", "salt", "#29b6f6", "White AgCl PPT Formed!", "🧴 AgNO3", "After adding AgNO3 to NaCl, what ppt forms?", ["White AgCl ppt", "Yellow ppt", "No ppt", "Black ppt"], "White AgCl ppt", "AgNO3 + Cl- → AgCl White ppt.", {"🧴 BaCl2": ("#e3f2fd", "No PPT - BaCl2 does NOT react with NaCl. Stays clear."), "🧴 Dil HCl": ("#e3f2fd", "No change - HCl + NaCl = No reaction."), "🧴 NaOH": ("#e3f2fd", "No PPT - NaOH + NaCl = No reaction."), "🧴 KI": ("#e3f2fd", "No PPT - KI + NaCl = No reaction.")}),
     ("2", "Salt Analysis - CuSO4", "salt", "#03a9f4", "White BaSO4 PPT Formed!", "🧴 BaCl2", "CuSO4 + BaCl2 gives?", ["White BaSO4 ppt", "Red ppt", "No change", "Green gas"], "White BaSO4 ppt", "BaCl2 + SO4 → BaSO4 White ppt.", {"🧴 AgNO3": ("#29b6f6", "No PPT - AgNO3 does NOT test Sulphate. Stays Blue."), "🧴 NaOH": ("#1565c0", "Blue Cu(OH)2 PPT - Not BaSO4 test. Wrong reagent!"), "🧴 Dil HCl": ("#29b6f6", "No PPT - Stays Blue.")}),
@@ -51,7 +46,6 @@ EXP_2PUC = EXP_1PUC + [
     ("21", "Salt Analysis - FeSO4", "salt", "#a5d6a7", "Green Fe(OH)2 → Brown!", "🧴 NaOH", "FeSO4 + NaOH gives?", ["Green Fe(OH)2 → Brown", "White ppt", "Blue ppt", "No ppt"], "Green Fe(OH)2 → Brown", "Fe2+ green ppt → brown.", {"🧴 BaCl2": ("#ffffff", "White BaSO4 ppt - Tests Sulphate, not Iron. Wrong!")}),
     ("22", "Gas Test - Brown Ring Test", "gas", "#8d6e63", "Brown Ring Formed - Nitrate!", "🧴 FeSO4", "Brown Ring Test confirms?", ["Nitrate NO3-", "Chloride", "Sulphate", "Carbonate"], "Nitrate NO3-", "NO3- + FeSO4 + H2SO4 → Brown Ring.", {"🧴 Lime Water": ("#ffffff", "No brown ring - Lime water tests CO2, not Nitrate.")}),
 ]
-
 st.markdown("<h1 style='text-align:center;'>Chemical Reaction</h1>", unsafe_allow_html=True)
 st.markdown("<h3 style='text-align:center;'>Select Your Class</h3>", unsafe_allow_html=True)
 if st.session_state.selected_class is None:
@@ -78,7 +72,6 @@ if st.session_state.current_exp is None:
         if st.button(f"{done}  {title}", key=f"list_{eid}", use_container_width=True):
             st.session_state.current_exp = eid; st.session_state.added_props = []; st.session_state.reacted = False; st.rerun()
     st.stop()
-
 exp = next(e for e in exps if e[0] == st.session_state.current_exp)
 eid, title, typ, correct_color, correct_status, correct_prop, q, opts, correct, expl, wrong_map = exp
 idx = exps.index(exp)
@@ -87,8 +80,6 @@ if st.button("⬅️ Back to All Experiments"):
 st.markdown(f"### Experiment {eid} / {len(exps)} - {title}")
 st.progress((idx+1)/len(exps))
 st.info("💡 Limited Lab: You can add MAX 3 equipments only. Choose wisely like real lab!")
-
-# --- EQUIPMENTS ---
 st.markdown(f"#### 🧰 Equipments - Click to Select ( {len(st.session_state.added_props)} / {MAX_PROPS} used ):")
 st.progress(len(st.session_state.added_props) / MAX_PROPS)
 if typ == "salt":
@@ -125,15 +116,19 @@ if st.session_state.added_props:
         st.session_state.added_props = []; st.session_state.reacted = False; st.rerun()
 else:
     st.info("Click equipments above to select.")
-
-is_correct = correct_prop in st.session_state.added_props
+reagents_added = [p for p in st.session_state.added_props if p == correct_prop or p in wrong_map]
+is_correct = (correct_prop in st.session_state.added_props) and (len(reagents_added) == 1)
+is_mixed = (correct_prop in st.session_state.added_props) and (len(reagents_added) > 1)
 wrong_found = None
 for p in st.session_state.added_props:
     if p in wrong_map:
         wrong_found = p
         break
 if st.session_state.reacted:
-    if is_correct:
+    if is_mixed:
+        st.markdown(lab_scene("#9e9e9e", 58, bubbles=2, label=title, status="⚠️ MIXED / CONTAMINATED - Correct + Wrong together! Result cannot be trusted.", props_text="Equipments: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
+        st.error(f"⚠️ You mixed {correct_prop} + {wrong_found} together. In real lab this is contaminated! Remove one reagent and try again with ONLY 1 reagent.")
+    elif is_correct:
         if typ == "flame":
             st.markdown(lab_scene(correct_color, 30, bubbles=0, flame="🔥", label=title, status="✅ CORRECT! " + correct_status, props_text="Equipments: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
         else:
@@ -148,7 +143,6 @@ if st.session_state.reacted:
         st.info("You selected only equipment. Now select a chemical / indicator equipment.")
 else:
     st.markdown(lab_scene("#e3f2fd", 45, bubbles=1, label="Empty Test Tube", status="No equipments selected yet"), unsafe_allow_html=True)
-
 st.markdown("#### Step 2: What did you observe?")
 ans = st.radio(q, opts, index=None, key=f"ans_{eid}")
 if st.button("Check My Answer", type="primary", use_container_width=True):
