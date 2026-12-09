@@ -30,7 +30,10 @@ def lab_scene(liquid_color, liquid_height=45, bubbles=2, flame=None, label="", s
     shake_class = " shake" if anim == "mixed" else ""
     html = css + pour_h + '<div style="display:flex; justify-content:center; background:#0a2a3a; border-radius:20px; padding:15px; height:300px; border:3px solid #00acc1;">'
     html += f'<div class="{shake_class}" style="width:160px; height:230px; border:5px solid #fff; border-top:none; border-radius:0 0 36px 36px; background:rgba(255,255,255,0.08); position:relative; overflow:hidden; margin-top:20px;">'
-    html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:3px solid #000;">{bubbles_h}{ppt_h}</div>{flame_h}</div></div>'
+    if liquid_height > 0:
+        html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:3px solid #000;">{bubbles_h}{ppt_h}</div>{flame_h}</div></div>'
+    else:
+        html += f'<div style="position:absolute; bottom:0; width:100%; height:0%;"></div>{flame_h}</div></div>'
     html += f'<div style="background:#102a3a; color:white; text-align:center; padding:8px; border-radius:10px; margin-top:8px;"><b>{status}</b></div>'
     html += f'<center><b>{label}</b><br><small>{props_text}</small></center>'
     return html
@@ -112,7 +115,6 @@ elif typ == "flame":
     chems = ["🥢 Platinum Wire", "🔥 Bunsen Burner", "🧴 Conc HCl", "👓 Blue Glass"]
 else:
     chems = ["🧴 Lime Water", "🧴 FeSO4", "🧴 Conc H2SO4", "🧴 NaOH", "🔥 Bunsen Burner", "🕯️ Glowing Splint"]
-# SIDE-BY-SIDE GAME LAYOUT
 left, right = st.columns([2, 1])
 with right:
     st.markdown("### 🧪 Shelf")
@@ -133,7 +135,7 @@ with right:
     if st.button("❌ Change Container", use_container_width=True):
         st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
 with left:
-    st.markdown(f"### {st.session_state.container} - Lab Table")
+    st.markdown(f"### {st.session_state.container}")
     if st.session_state.poured:
         st.markdown(f"**Poured:** {' + '.join(st.session_state.poured)}")
     poured = st.session_state.poured
@@ -145,7 +147,7 @@ with left:
             wrong_found = p
             break
     if not poured:
-        st.markdown(lab_scene("#e3f2fd", 25, bubbles=0, label=f"{st.session_state.container} with Sample", status="Ready - Tap a beaker on the right to pour", props_text=f"Container: {st.session_state.container}"), unsafe_allow_html=True)
+        st.markdown(lab_scene("#e3f2fd", 0, bubbles=0, label="Empty Container", status="Empty - Tap a beaker on the right to pour", props_text=f"Container: {st.session_state.container}"), unsafe_allow_html=True)
     elif is_mixed:
         st.markdown(lab_scene("#9e9e9e", 58, bubbles=2, label=title, status="⚠️ MIXED / CONTAMINATED", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="mixed", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
         st.error(f"You mixed {correct_prop} + {wrong_found} together. Empty container and pour ONLY 1 chemical.")
