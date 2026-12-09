@@ -134,10 +134,22 @@ if st.session_state.reacted:
         else:
             st.markdown(lab_scene(correct_color, 58, bubbles=6, label=title, status="✅ CORRECT! " + correct_status, props_text="Equipments: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
         st.success("✅ CORRECT COMBINATION! This is the real result. Now answer below.")
-    elif wrong_found:
+       elif wrong_found:
         wc, ws = wrong_map[wrong_found]
-        st.markdown(lab_scene(wc, 58, bubbles=1, label=title, status="❌ WRONG COMBINATION - Explore: " + ws, props_text="You selected: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
-        st.warning(f"🔍 Explore: You added {wrong_found} → {ws} Remove it and try correct equipment!")
+        st.markdown(lab_scene(wc, 58, bubbles=1, label=title, status="❌ WRONG COMBINATION", props_text="You selected: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
+        # BIG CLEAR BOX - WHAT ACTUALLY HAPPENED
+        st.markdown("### 🔬 What Actually Happened With Your Combination:")
+        for p in st.session_state.added_props:
+            if p in wrong_map:
+                w_col, w_text = wrong_map[p]
+                st.error(f"**You added {p} → {w_text}**")
+            elif p == correct_prop:
+                st.success(f"**You added {p} → CORRECT: {correct_status}**")
+            elif p in ["🧪 Test Tube", "⚗️ Beaker"]:
+                st.info(f"**{p} → Just a container. No chemical reaction.**")
+            elif p in ["🔥 Bunsen Burner", "🥢 Platinum Wire", "👓 Blue Glass", "🕯️ Glowing Splint"]:
+                st.info(f"**{p} → Only equipment / heating. No chemical by itself.**")
+        st.warning("👆 Above is the REAL result for YOUR exact chemical. Remove this wrong chemical and try the correct one.")
     else:
         st.markdown(lab_scene("#e3f2fd", 45, bubbles=1, label=title, status="No reagent yet - Select a chemical equipment!", props_text="Equipments: " + " + ".join(st.session_state.added_props)), unsafe_allow_html=True)
         st.info("You selected only equipment. Now select a chemical / indicator equipment.")
