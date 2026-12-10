@@ -43,7 +43,6 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
     return html
 
 def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
-    # Same logic as test_tube but conical shape
     bubbles_h = ""
     for i in range(bubbles):
         bubbles_h += f'<div class="bub" style="left:{30+i*15}px; animation-delay:{i*0.4}s;"></div>'
@@ -53,7 +52,6 @@ def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
     pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
     shake_class = " shake" if anim == "mixed" else ""
     html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
-    # Flask: neck + cone
     html += f'<div class="{shake_class}" style="display:flex; flex-direction:column; align-items:center; margin-top:10px;">'
     html += '<div style="width:40px; height:40px; border:4px solid #fff; border-bottom:none; background:rgba(255,255,255,0.05);"></div>'
     html += f'<div style="width:190px; height:190px; background:rgba(255,255,255,0.05); border:4px solid #fff; clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); position:relative; overflow:hidden;">'
@@ -65,7 +63,6 @@ def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
     return html
 
 def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
-    # Proper beaker: straight walls + spout + measurement lines
     bubbles_h = ""
     for i in range(bubbles):
         bubbles_h += f'<div class="bub" style="left:{15+i*18}px; animation-delay:{i*0.4}s;"></div>'
@@ -86,12 +83,31 @@ def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
     return html
 
 def glassware_preview():
-    # NEW: 1 Test Tube + 1 Conical Flask + 1 Proper Beaker (extra test tube removed)
-    return """<div style="display:flex; justify-content:center; gap:35px; background:#0a0a0a; border-radius:20px; padding:25px; height:300px; border:3px solid #333; align-items:flex-end;">
-    <div style="text-align:center;"><div style="width:80px; height:200px; border:4px solid #fff; border-radius:0 0 40px 40px; background:rgba(255,255,255,0.05); margin:auto;"></div><div style="color:white; margin-top:8px;">Test Tube</div></div>
-    <div style="text-align:center;"><div style="width:32px; height:32px; border:4px solid #fff; border-bottom:none; margin:auto; background:rgba(255,255,255,0.05);"></div><div style="width:150px; height:165px; background:rgba(255,255,255,0.05); border:4px solid #fff; clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); margin:auto;"></div><div style="color:white; margin-top:8px;">Conical Flask</div></div>
-    <div style="text-align:center;"><div style="width:110px; height:195px; border:4px solid #fff; border-top:none; border-radius:0 0 10px 10px; background:rgba(255,255,255,0.05); margin:auto; position:relative;"><div style="position:absolute; right:6px; top:12px; color:#bbb; font-size:11px; line-height:24px;">100<br>75<br>50<br>25</div></div><div style="color:white; margin-top:8px;">Beaker</div></div>
-    </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick a Glassware</b></div>"""
+    return """<div style="display:flex; justify-content:center; gap:35px; background:#0a0a0a; border-radius:20px; padding:25px; border:3px solid #333; align-items:flex-end;">
+    <div style="text-align:center;">
+        <svg width="110" height="240" viewBox="0 0 110 240">
+            <rect x="15" y="5" width="80" height="220" rx="40" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
+            <rect x="22" y="12" width="12" height="200" rx="6" fill="#ffffff" opacity="0.25"/>
+        </svg><div style="color:white; font-weight:bold; margin-top:5px;">Test Tube</div>
+    </div>
+    <div style="text-align:center;">
+        <svg width="190" height="240" viewBox="0 0 190 240">
+            <rect x="75" y="5" width="40" height="45" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
+            <rect x="68" y="2" width="54" height="10" rx="3" fill="#fff"/>
+            <polygon points="82,50 108,50 175,220 15,220" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="95,55 105,55 130,210 95,210" fill="#ffffff" opacity="0.12"/>
+        </svg><div style="color:white; font-weight:bold; margin-top:5px;">Conical Flask</div>
+    </div>
+    <div style="text-align:center;">
+        <svg width="150" height="240" viewBox="0 0 150 240">
+            <path d="M20 8 L130 8 L135 22 L135 225 Q135 232 128 232 L22 232 Q15 232 15 225 L15 22 Z" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
+            <path d="M130 8 L148 16 L148 30 L132 28 Z" fill="none" stroke="#fff" stroke-width="3"/>
+            <text x="105" y="55" fill="#fff" font-size="13" font-weight="bold">100</text><text x="105" y="95" fill="#fff" font-size="13">75</text><text x="105" y="135" fill="#fff" font-size="13">50</text><text x="105" y="175" fill="#fff" font-size="13">25</text>
+            <line x1="95" y1="50" x2="115" y2="50" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="90" x2="115" y2="90" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="130" x2="115" y2="130" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="170" x2="115" y2="170" stroke="#fff" stroke-width="1.5"/>
+            <rect x="22" y="15" width="10" height="200" fill="#ffffff" opacity="0.18"/>
+        </svg><div style="color:white; font-weight:bold; margin-top:5px;">Beaker</div>
+    </div>
+    </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick Lab Equipment</b></div>"""
 
 def get_viva(exp):
     eid, title, typ, correct_color, correct_status, correct_prop, sample_prop, q, opts, correct, expl, wrong_map = exp
@@ -208,9 +224,8 @@ if st.session_state.page == "viva":
         if idx < len(exps)-1 and st.button("Next Experiment", use_container_width=True, type="primary"):
             st.session_state.current_exp = exps[idx+1][0]; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.session_state.page = "practical"; st.rerun()
     st.stop()
-# ========== PAGE 1 - PRACTICAL ONLY ==========
 if st.session_state.container is None:
-    st.markdown("### Step 1: Pick a Glassware - Tap One")
+    st.markdown("### Step 1: Pick Lab Equipment - Tap One")
     st.markdown(glassware_preview(), unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -265,7 +280,6 @@ with left:
         if p in wrong_map:
             wrong_found = p
             break
-    # Choose display function based on container picked
     def show(color, height, bubbles=0, flame=None, status="", props="", anim="none"):
         if "Conical" in st.session_state.container:
             return conical_flask(color, height, bubbles=bubbles, flame=flame, label=title, status=status, props_text=props, anim=anim, pouring_chem=st.session_state.pouring or "")
