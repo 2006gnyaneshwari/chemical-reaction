@@ -43,21 +43,73 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
     return html
 
 def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
-    bubbles_h = ""
-    for i in range(bubbles):
-        bubbles_h += f'<div class="bub" style="left:{30+i*15}px; animation-delay:{i*0.4}s;"></div>'
-    if anim == "gas":
-        bubbles_h = "".join([f'<div class="bub" style="left:{25+i*12}px; animation-delay:{i*0.2}s; width:7px; height:7px;"></div>' for i in range(10)])
-    flame_h = f'<div style="position:absolute; bottom:15px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>' if flame else ""
+    # === NEW: REALISTIC GLASS CONICAL FLASK - SAME AS YOUR IMAGE ===
+    # Body: neck 80-120, body triangle 10,240 to 190,240 to 120,55 to 80,55
+    # Liquid height is % of body height (55 to 240 = 185px)
+    liquid_top_y = 240 - (liquid_height / 100 * 185) if liquid_height > 0 else 240
+    # Bubbles inside liquid - positioned in bottom area
+    bubbles_svg = ""
+    if liquid_height > 0:
+        n = bubbles if bubbles > 0 else (8 if anim in ["gas","ppt"] else 4)
+        if anim == "gas":
+            n = 12
+        for i in range(n):
+            bx = 45 + (i * 12) % 110
+            by = 210 - (i * 11) % int(max(20, liquid_height*1.4))
+            r = 3 + (i % 3)
+            bubbles_svg += f'<circle cx="{bx}" cy="{by}" r="{r}" fill="white" opacity="0.7"><animate attributeName="cy" values="{by};{max(70, liquid_top_y+5)};{by}" dur="1.8s" begin="{i*0.2}s" repeatCount="indefinite"/></circle>'
+    # Precipitate dots falling
+    ppt_svg = ""
+    if anim == "ppt" and liquid_height > 0:
+        for i in range(10):
+            px = 40 + i*12
+            ppt_svg += f'<circle cx="{px}" cy="100" r="5" fill="{liquid_color}" stroke="white" stroke-width="0.5"><animate attributeName="cy" values="80;220;80" dur="2.2s" begin="{i*0.3}s" repeatCount="indefinite"/></circle>'
+    flame_h = f'<div style="position:absolute; bottom:5px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>' if flame else ""
     pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
     shake_class = " shake" if anim == "mixed" else ""
+    # Dark realistic liquid gradient - darker at bottom like your image
     html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
-    html += f'<div class="{shake_class}" style="display:flex; flex-direction:column; align-items:center; margin-top:10px;">'
-    html += '<div style="width:40px; height:40px; border:4px solid #fff; border-bottom:none; background:rgba(255,255,255,0.05);"></div>'
-    html += f'<div style="width:190px; height:190px; background:rgba(255,255,255,0.05); border:4px solid #fff; clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); position:relative; overflow:hidden;">'
-    if liquid_height > 0:
-        html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:2px solid #000;">{bubbles_h}</div>{flame_h}'
-    html += '</div></div></div>'
+    html += f'<div class="{shake_class}" style="position:relative; margin-top:5px;">'
+    html += f'''<svg width="210" height="270" viewBox="0 0 200 270">
+      <defs>
+        <clipPath id="flaskClip"><polygon points="80,55 120,55 190,240 10,240"/></clipPath>
+        <linearGradient id="liqGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="{liquid_color}" stop-opacity="0.92"/>
+          <stop offset="55%" stop-color="{liquid_color}" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#0a0a1a" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="white" stop-opacity="0.55"/>
+          <stop offset="18%" stop-color="white" stop-opacity="0.08"/>
+          <stop offset="50%" stop-color="white" stop-opacity="0"/>
+          <stop offset="85%" stop-color="white" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="white" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <!-- Neck -->
+      <rect x="80" y="12" width="40" height="45" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="3"/>
+      <rect x="80" y="12" width="40" height="45" fill="url(#glassGrad)"/>
+      <rect x="80" y="12" width="40" height="8" fill="white" opacity="0.9"/>
+      <!-- Body Glass -->
+      <polygon points="80,55 120,55 190,240 10,240" fill="rgba(255,255,255,0.06)" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Liquid - clipped to flask shape, dark & real -->
+      <g clip-path="url(#flaskClip)">
+        <rect x="0" y="{liquid_top_y}" width="200" height="240" fill="url(#liqGrad)"/>
+        <rect x="0" y="{liquid_top_y}" width="200" height="4" fill="white" opacity="0.35"/>
+        {bubbles_svg}
+        {ppt_svg}
+        <!-- Dark swirl / texture like real reaction -->
+        <ellipse cx="100" cy="190" rx="65" ry="18" fill="black" opacity="0.25"/>
+        <ellipse cx="70" cy="220" rx="40" ry="10" fill="black" opacity="0.22"/>
+      </g>
+      <!-- Glass shine - left highlight like your image -->
+      <polygon points="80,55 95,55 45,240 25,240" fill="white" opacity="0.22"/>
+      <polygon points="120,55 135,55 175,240 155,240" fill="white" opacity="0.14"/>
+      <polygon points="80,55 120,55 190,240 10,240" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Bottom base line -->
+      <line x1="10" y1="240" x2="190" y2="240" stroke="white" stroke-width="4"/>
+    </svg>'''
+    html += flame_h + '</div></div>'
     html += f'<div style="background:#102a3a; color:white; text-align:center; padding:8px; border-radius:10px; margin-top:8px;"><b>{status}</b></div>'
     html += f'<center><b>{label}</b><br><small>{props_text}</small></center>'
     return html
@@ -84,6 +136,7 @@ def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
 
 def glassware_preview():
     # EXACT STYLE YOU WANT: thick white outline, black inside, empty, no shading
+    # Conical Flask preview now uses SAME realistic glass style as your image
     return """<div style="display:flex; justify-content:center; gap:40px; background:#0a0a0a; border-radius:20px; padding:20px 10px 10px 10px; border:3px solid #333; align-items:flex-start;">
     <div style="text-align:center; flex:1;">
         <svg width="130" height="230" viewBox="0 0 130 230">
@@ -91,8 +144,13 @@ def glassware_preview():
         </svg><div style="color:white; font-weight:bold; margin-top:5px;">Test Tube</div>
     </div>
     <div style="text-align:center; flex:1;">
-        <svg width="170" height="230" viewBox="0 0 170 230">
-            <path d="M65 10 L105 10 L105 65 L155 195 Q160 220 135 220 L35 220 Q10 220 15 195 L65 65 Z" fill="black" stroke="white" stroke-width="6" stroke-linejoin="round"/>
+        <svg width="170" height="230" viewBox="0 0 200 270">
+            <defs><linearGradient id="pgGlass" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="white" stop-opacity="0.5"/><stop offset="20%" stop-color="white" stop-opacity="0.08"/><stop offset="85%" stop-color="white" stop-opacity="0.15"/><stop offset="100%" stop-color="white" stop-opacity="0.4"/></linearGradient></defs>
+            <rect x="80" y="12" width="40" height="45" fill="rgba(255,255,255,0.08)" stroke="white" stroke-width="3"/>
+            <polygon points="80,55 120,55 190,240 10,240" fill="black" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="80,55 95,55 45,240 25,240" fill="white" opacity="0.22"/>
+            <polygon points="120,55 135,55 175,240 155,240" fill="white" opacity="0.14"/>
+            <polygon points="80,55 120,55 190,240 10,240" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
         </svg><div style="color:white; font-weight:bold; margin-top:5px;">Conical Flask</div>
     </div>
     <div style="text-align:center; flex:1;">
