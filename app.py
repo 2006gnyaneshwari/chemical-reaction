@@ -83,28 +83,22 @@ def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
     return html
 
 def glassware_preview():
-    return """<div style="display:flex; justify-content:center; gap:35px; background:#0a0a0a; border-radius:20px; padding:25px; border:3px solid #333; align-items:flex-end;">
-    <div style="text-align:center;">
-        <svg width="110" height="240" viewBox="0 0 110 240">
-            <rect x="15" y="5" width="80" height="220" rx="40" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
-            <rect x="22" y="12" width="12" height="200" rx="6" fill="#ffffff" opacity="0.25"/>
+    # EXACT STYLE YOU WANT: thick white outline, black inside, empty, no shading
+    return """<div style="display:flex; justify-content:center; gap:40px; background:#0a0a0a; border-radius:20px; padding:20px 10px 10px 10px; border:3px solid #333; align-items:flex-start;">
+    <div style="text-align:center; flex:1;">
+        <svg width="130" height="230" viewBox="0 0 130 230">
+            <path d="M20 10 L110 10 L110 165 Q110 220 65 220 Q20 220 20 165 Z" fill="black" stroke="white" stroke-width="6" stroke-linejoin="round"/>
         </svg><div style="color:white; font-weight:bold; margin-top:5px;">Test Tube</div>
     </div>
-    <div style="text-align:center;">
-        <svg width="190" height="240" viewBox="0 0 190 240">
-            <rect x="75" y="5" width="40" height="45" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
-            <rect x="68" y="2" width="54" height="10" rx="3" fill="#fff"/>
-            <polygon points="82,50 108,50 175,220 15,220" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-            <polygon points="95,55 105,55 130,210 95,210" fill="#ffffff" opacity="0.12"/>
+    <div style="text-align:center; flex:1;">
+        <svg width="170" height="230" viewBox="0 0 170 230">
+            <path d="M65 10 L105 10 L105 65 L155 195 Q160 220 135 220 L35 220 Q10 220 15 195 L65 65 Z" fill="black" stroke="white" stroke-width="6" stroke-linejoin="round"/>
         </svg><div style="color:white; font-weight:bold; margin-top:5px;">Conical Flask</div>
     </div>
-    <div style="text-align:center;">
-        <svg width="150" height="240" viewBox="0 0 150 240">
-            <path d="M20 8 L130 8 L135 22 L135 225 Q135 232 128 232 L22 232 Q15 232 15 225 L15 22 Z" fill="rgba(255,255,255,0.02)" stroke="#fff" stroke-width="3"/>
-            <path d="M130 8 L148 16 L148 30 L132 28 Z" fill="none" stroke="#fff" stroke-width="3"/>
-            <text x="105" y="55" fill="#fff" font-size="13" font-weight="bold">100</text><text x="105" y="95" fill="#fff" font-size="13">75</text><text x="105" y="135" fill="#fff" font-size="13">50</text><text x="105" y="175" fill="#fff" font-size="13">25</text>
-            <line x1="95" y1="50" x2="115" y2="50" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="90" x2="115" y2="90" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="130" x2="115" y2="130" stroke="#fff" stroke-width="1.5"/><line x1="95" y1="170" x2="115" y2="170" stroke="#fff" stroke-width="1.5"/>
-            <rect x="22" y="15" width="10" height="200" fill="#ffffff" opacity="0.18"/>
+    <div style="text-align:center; flex:1;">
+        <svg width="160" height="230" viewBox="0 0 160 230">
+            <path d="M20 25 L130 25 L155 35 L155 50 L140 50 L140 195 Q140 220 115 220 L45 220 Q20 220 20 195 Z" fill="black" stroke="white" stroke-width="6" stroke-linejoin="round"/>
+            <line x1="125" y1="70" x2="140" y2="70" stroke="white" stroke-width="4"/><line x1="125" y1="90" x2="140" y2="90" stroke="white" stroke-width="4"/><line x1="125" y1="110" x2="140" y2="110" stroke="white" stroke-width="4"/><line x1="125" y1="130" x2="140" y2="130" stroke="white" stroke-width="4"/><line x1="125" y1="150" x2="140" y2="150" stroke="white" stroke-width="4"/><line x1="125" y1="170" x2="140" y2="170" stroke="white" stroke-width="4"/>
         </svg><div style="color:white; font-weight:bold; margin-top:5px;">Beaker</div>
     </div>
     </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick Lab Equipment</b></div>"""
