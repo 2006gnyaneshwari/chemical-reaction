@@ -30,7 +30,7 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
         flame_h = f'<div class="flame" style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>'
     pour_h = ""
     if pouring_chem:
-        pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>'
+        pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div></div>'
     shake_class = " shake" if anim == "mixed" else ""
     html = css + pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
     html += f'<div class="{shake_class}" style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; margin-top:15px;">'
@@ -55,7 +55,7 @@ def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
         for i in range(8):
             ppt_h += f'<div class="ppt" style="left:{35+i*13}px; background:{liquid_color}; animation-delay:{i*0.3}s; border:1px solid white;"></div>'
     flame_h = f'<div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-size:42px; z-index:5;">{flame}</div>' if flame else ""
-    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
+    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div></div>' if pouring_chem else ""
     shake_class = " shake" if anim == "mixed" else ""
     liquid_style = f"background:linear-gradient(to bottom, {liquid_color} 0%, {liquid_color} 55%, #0a0a1a 100%);"
     html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:320px; border:3px solid #333;">'
@@ -82,7 +82,7 @@ def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label=""
     if anim == "gas":
         bubbles_h = "".join([f'<div class="bub" style="left:{10+i*12}px; animation-delay:{i*0.2}s; width:7px; height:7px;"></div>' for i in range(10)])
     flame_h = f'<div style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>' if flame else ""
-    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
+    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div></div>' if pouring_chem else ""
     shake_class = " shake" if anim == "mixed" else ""
     html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
     html += f'<div class="{shake_class}" style="width:150px; height:230px; border:4px solid #fff; border-top:none; border-radius:0 0 12px 12px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; margin-top:15px;">'
