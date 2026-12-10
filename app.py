@@ -42,15 +42,59 @@ def test_tube(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", st
     html += f'<center><b>{label}</b><br><small>{props_text}</small></center>'
     return html
 
-def two_tubes_preview():
-    return """<div style="display:flex; justify-content:center; gap:40px; background:#0a0a0a; border-radius:20px; padding:30px; height:300px; border:3px solid #333;">
-    <div style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05);"></div>
-    <div style="width:110px; height:240px; border:4px solid #fff; border-radius:0 0 55px 55px; background:rgba(255,255,255,0.05);"></div>
-    </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick a Test Tube</b></div>"""
+def conical_flask(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
+    # Same logic as test_tube but conical shape
+    bubbles_h = ""
+    for i in range(bubbles):
+        bubbles_h += f'<div class="bub" style="left:{30+i*15}px; animation-delay:{i*0.4}s;"></div>'
+    if anim == "gas":
+        bubbles_h = "".join([f'<div class="bub" style="left:{25+i*12}px; animation-delay:{i*0.2}s; width:7px; height:7px;"></div>' for i in range(10)])
+    flame_h = f'<div style="position:absolute; bottom:15px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>' if flame else ""
+    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
+    shake_class = " shake" if anim == "mixed" else ""
+    html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
+    # Flask: neck + cone
+    html += f'<div class="{shake_class}" style="display:flex; flex-direction:column; align-items:center; margin-top:10px;">'
+    html += '<div style="width:40px; height:40px; border:4px solid #fff; border-bottom:none; background:rgba(255,255,255,0.05);"></div>'
+    html += f'<div style="width:190px; height:190px; background:rgba(255,255,255,0.05); border:4px solid #fff; clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); position:relative; overflow:hidden;">'
+    if liquid_height > 0:
+        html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:2px solid #000;">{bubbles_h}</div>{flame_h}'
+    html += '</div></div></div>'
+    html += f'<div style="background:#102a3a; color:white; text-align:center; padding:8px; border-radius:10px; margin-top:8px;"><b>{status}</b></div>'
+    html += f'<center><b>{label}</b><br><small>{props_text}</small></center>'
+    return html
+
+def proper_beaker(liquid_color, liquid_height=0, bubbles=0, flame=None, label="", status="", props_text="", anim="none", pouring_chem=""):
+    # Proper beaker: straight walls + spout + measurement lines
+    bubbles_h = ""
+    for i in range(bubbles):
+        bubbles_h += f'<div class="bub" style="left:{15+i*18}px; animation-delay:{i*0.4}s;"></div>'
+    if anim == "gas":
+        bubbles_h = "".join([f'<div class="bub" style="left:{10+i*12}px; animation-delay:{i*0.2}s; width:7px; height:7px;"></div>' for i in range(10)])
+    flame_h = f'<div style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); font-size:42px;">{flame}</div>' if flame else ""
+    pour_h = f'<div style="text-align:center;"><div class="pourbottle">🧪</div><div style="color:#29b6f6; font-size:26px;">💧💧💧</div></div>' if pouring_chem else ""
+    shake_class = " shake" if anim == "mixed" else ""
+    html = pour_h + '<div style="display:flex; justify-content:center; background:#0a0a0a; border-radius:20px; padding:15px; height:310px; border:3px solid #333;">'
+    html += f'<div class="{shake_class}" style="width:150px; height:230px; border:4px solid #fff; border-top:none; border-radius:0 0 12px 12px; background:rgba(255,255,255,0.05); position:relative; overflow:hidden; margin-top:15px;">'
+    html += '<div style="position:absolute; right:6px; top:15px; color:#bbb; font-size:11px; line-height:28px; text-align:right; z-index:2;">100<br>75<br>50<br>25</div>'
+    html += '<div style="position:absolute; right:-10px; top:0; width:14px; height:22px; border:3px solid #fff; border-left:none; border-radius:0 10px 10px 0;"></div>'
+    if liquid_height > 0:
+        html += f'<div style="position:absolute; bottom:0; width:100%; height:{liquid_height}%; background:{liquid_color}; border-top:2px solid #000;">{bubbles_h}</div>{flame_h}'
+    html += '</div></div>'
+    html += f'<div style="background:#102a3a; color:white; text-align:center; padding:8px; border-radius:10px; margin-top:8px;"><b>{status}</b></div>'
+    html += f'<center><b>{label}</b><br><small>{props_text}</small></center>'
+    return html
+
+def glassware_preview():
+    # NEW: 1 Test Tube + 1 Conical Flask + 1 Proper Beaker (extra test tube removed)
+    return """<div style="display:flex; justify-content:center; gap:35px; background:#0a0a0a; border-radius:20px; padding:25px; height:300px; border:3px solid #333; align-items:flex-end;">
+    <div style="text-align:center;"><div style="width:80px; height:200px; border:4px solid #fff; border-radius:0 0 40px 40px; background:rgba(255,255,255,0.05); margin:auto;"></div><div style="color:white; margin-top:8px;">Test Tube</div></div>
+    <div style="text-align:center;"><div style="width:32px; height:32px; border:4px solid #fff; border-bottom:none; margin:auto; background:rgba(255,255,255,0.05);"></div><div style="width:150px; height:165px; background:rgba(255,255,255,0.05); border:4px solid #fff; clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); margin:auto;"></div><div style="color:white; margin-top:8px;">Conical Flask</div></div>
+    <div style="text-align:center;"><div style="width:110px; height:195px; border:4px solid #fff; border-top:none; border-radius:0 0 10px 10px; background:rgba(255,255,255,0.05); margin:auto; position:relative;"><div style="position:absolute; right:6px; top:12px; color:#bbb; font-size:11px; line-height:24px;">100<br>75<br>50<br>25</div></div><div style="color:white; margin-top:8px;">Beaker</div></div>
+    </div><div style="text-align:center; color:white; background:#102a3a; padding:8px; border-radius:10px; margin-top:8px;"><b>Pick a Glassware</b></div>"""
 
 def get_viva(exp):
     eid, title, typ, correct_color, correct_status, correct_prop, sample_prop, q, opts, correct, expl, wrong_map = exp
-    # 5 Viva questions auto-generated from this experiment's data
     wrong1 = list(wrong_map.keys())[0] if wrong_map else "Water"
     return [
         (f"Q1. In {title}, what do you observe after adding {correct_prop} to {sample_prop}?", [correct_status, "No change", "Black colour", "Solution becomes colourless"], correct_status, expl),
@@ -120,7 +164,6 @@ if st.button("⬅️ Back to All Experiments"):
     st.session_state.current_exp = None; st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
 st.markdown(f"### Experiment {eid} / {len(exps)} - {title}")
 st.progress((idx+1)/len(exps))
-# --- PAGE SWITCHER - SEPARATE PAGES ---
 p1, p2 = st.columns(2)
 with p1:
     if st.button("🧪 PAGE 1: Practical Experiment", use_container_width=True, type="primary" if st.session_state.page=="practical" else "secondary"):
@@ -128,7 +171,6 @@ with p1:
 with p2:
     if st.button("❓ PAGE 2: Viva - 5 Questions", use_container_width=True, type="primary" if st.session_state.page=="viva" else "secondary"):
         st.session_state.page = "viva"; st.rerun()
-# ========== PAGE 2 - VIVA ==========
 if st.session_state.page == "viva":
     st.markdown(f"### ❓ Viva - {title}")
     st.markdown("Answer all 5 viva questions related to this experiment. These are the questions teacher asks in practical exam.")
@@ -168,15 +210,18 @@ if st.session_state.page == "viva":
     st.stop()
 # ========== PAGE 1 - PRACTICAL ONLY ==========
 if st.session_state.container is None:
-    st.markdown("### Step 1: Pick a Test Tube - Tap One")
-    st.markdown(two_tubes_preview(), unsafe_allow_html=True)
-    c1, c2 = st.columns(2)
+    st.markdown("### Step 1: Pick a Glassware - Tap One")
+    st.markdown(glassware_preview(), unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
     with c1:
-        if st.button("🧪 Select Test Tube 1", use_container_width=True, type="primary"):
-            st.session_state.container = "🧪 Test Tube 1"; st.rerun()
+        if st.button("🧪 Select Test Tube", use_container_width=True, type="primary"):
+            st.session_state.container = "🧪 Test Tube"; st.rerun()
     with c2:
-        if st.button("🧪 Select Test Tube 2", use_container_width=True, type="primary"):
-            st.session_state.container = "🧪 Test Tube 2"; st.rerun()
+        if st.button("⚗️ Select Conical Flask", use_container_width=True, type="primary"):
+            st.session_state.container = "⚗️ Conical Flask"; st.rerun()
+    with c3:
+        if st.button("🥛 Select Beaker", use_container_width=True, type="primary"):
+            st.session_state.container = "🥛 Beaker"; st.rerun()
     st.stop()
 if typ == "salt":
     chems = [sample_prop, "🧴 AgNO3", "🧴 BaCl2", "🧴 Dil HCl", "🧴 NaOH", "🧴 KI", "🔥 Bunsen Burner"]
@@ -202,9 +247,9 @@ with right:
                 st.session_state.pouring = chem
                 st.rerun()
     if st.session_state.poured:
-        if st.button("🔄 Empty Test Tube", use_container_width=True):
+        if st.button("🔄 Empty Glassware", use_container_width=True):
             st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
-    if st.button("❌ Change Test Tube", use_container_width=True):
+    if st.button("❌ Change Glassware", use_container_width=True):
         st.session_state.container = None; st.session_state.poured = []; st.session_state.pouring = None; st.rerun()
 with left:
     st.markdown(f"### {st.session_state.container}")
@@ -220,35 +265,43 @@ with left:
         if p in wrong_map:
             wrong_found = p
             break
+    # Choose display function based on container picked
+    def show(color, height, bubbles=0, flame=None, status="", props="", anim="none"):
+        if "Conical" in st.session_state.container:
+            return conical_flask(color, height, bubbles=bubbles, flame=flame, label=title, status=status, props_text=props, anim=anim, pouring_chem=st.session_state.pouring or "")
+        elif "Beaker" in st.session_state.container:
+            return proper_beaker(color, height, bubbles=bubbles, flame=flame, label=title, status=status, props_text=props, anim=anim, pouring_chem=st.session_state.pouring or "")
+        else:
+            return test_tube(color, height, bubbles=bubbles, flame=flame, label=title, status=status, props_text=props, anim=anim, pouring_chem=st.session_state.pouring or "")
     if not poured:
-        st.markdown(test_tube("#e3f2fd", 0, bubbles=0, label="Empty Test Tube", status="Empty - Tap a test tube on the right to pour", props_text=f"Container: {st.session_state.container}"), unsafe_allow_html=True)
+        st.markdown(show("#e3f2fd", 0, bubbles=0, status="Empty - Tap a test tube on the right to pour", props=f"Container: {st.session_state.container}"), unsafe_allow_html=True)
     elif not has_sample:
-        st.markdown(test_tube("#e3f2fd", 35, bubbles=0, label=title, status="No Sample - You poured reagent into empty test tube", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
-        st.error(f"You poured {reagents[0] if reagents else ''} into empty test tube. No sample inside, so no reaction. Pour {sample_prop} first, then pour reagent.")
+        st.markdown(show("#e3f2fd", 35, bubbles=0, status="No Sample - You poured reagent into empty glassware", props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
+        st.error(f"You poured {reagents[0] if reagents else ''} into empty glassware. No sample inside, so no reaction. Pour {sample_prop} first, then pour reagent.")
     elif len(reagents) == 0:
-        st.markdown(test_tube("#e3f2fd", 35, bubbles=0, label=title, status=f"Sample Added - Now pour a reagent", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
-        st.info(f"Sample {sample_prop} is in test tube. Now tap a reagent test tube on the right to pour.")
+        st.markdown(show("#e3f2fd", 35, bubbles=0, status=f"Sample Added - Now pour a reagent", props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
+        st.info(f"Sample {sample_prop} is in glassware. Now tap a reagent test tube on the right to pour.")
     elif is_mixed:
-        st.markdown(test_tube("#9e9e9e", 58, bubbles=2, label=title, status="⚠️ MIXED / CONTAMINATED", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="mixed", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
-        st.error(f"You mixed {correct_prop} + {wrong_found} together. Empty test tube and pour ONLY 1 reagent after sample.")
+        st.markdown(show("#9e9e9e", 58, bubbles=2, status="⚠️ MIXED / CONTAMINATED", props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="mixed"), unsafe_allow_html=True)
+        st.error(f"You mixed {correct_prop} + {wrong_found} together. Empty glassware and pour ONLY 1 reagent after sample.")
     elif is_correct:
         if typ == "flame":
-            st.markdown(test_tube(correct_color, 30, bubbles=0, flame="🔥", label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="flame", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
+            st.markdown(show(correct_color, 30, bubbles=0, flame="🔥", status="✅ " + correct_status, props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="flame"), unsafe_allow_html=True)
         elif "CO2" in correct_status or "Gas" in correct_status or "Effervescence" in correct_status:
-            st.markdown(test_tube(correct_color, 58, bubbles=6, label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="gas", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
+            st.markdown(show(correct_color, 58, bubbles=6, status="✅ " + correct_status, props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="gas"), unsafe_allow_html=True)
         elif "PPT" in correct_status:
-            st.markdown(test_tube(correct_color, 58, bubbles=2, label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="ppt", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
+            st.markdown(show(correct_color, 58, bubbles=2, status="✅ " + correct_status, props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="ppt"), unsafe_allow_html=True)
         else:
-            st.markdown(test_tube(correct_color, 58, bubbles=6, label=title, status="✅ " + correct_status, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="gas", pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
+            st.markdown(show(correct_color, 58, bubbles=6, status="✅ " + correct_status, props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim="gas"), unsafe_allow_html=True)
         st.success("✅ Correct Combination! Now go to Page 2 - Viva!")
         if eid not in st.session_state.solved:
             st.session_state.solved.add(eid); st.session_state.score += 1
     elif wrong_found:
         wc, ws, wanim = wrong_map[wrong_found]
-        st.markdown(test_tube(wc, 58, bubbles=1, label=title, status="❌ " + ws, props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim=wanim, pouring_chem=st.session_state.pouring or ""), unsafe_allow_html=True)
+        st.markdown(show(wc, 58, bubbles=1, status="❌ " + ws, props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}", anim=wanim), unsafe_allow_html=True)
         st.error(f"You poured {wrong_found} → {ws}")
     else:
-        st.markdown(test_tube("#e3f2fd", 45, bubbles=1, label=title, status="No chemical yet", props_text=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
+        st.markdown(show("#e3f2fd", 45, bubbles=1, status="No chemical yet", props=f"Container: {st.session_state.container} | Poured: {' + '.join(poured)}"), unsafe_allow_html=True)
 st.markdown("---")
 if st.button("➡️ Go to Page 2: Viva - 5 Questions", type="primary", use_container_width=True):
     st.session_state.page = "viva"; st.rerun()
